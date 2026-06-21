@@ -1,0 +1,1485 @@
+[
+  {
+    "name": "PING",
+    "steps": [
+      {
+        "cmd": [
+          "PING"
+        ],
+        "expect": "PONG"
+      }
+    ]
+  },
+  {
+    "name": "PING with arg",
+    "steps": [
+      {
+        "cmd": [
+          "PING",
+          "hi"
+        ],
+        "expect": "hi"
+      }
+    ]
+  },
+  {
+    "name": "ECHO",
+    "steps": [
+      {
+        "cmd": [
+          "ECHO",
+          "hello"
+        ],
+        "expect": "hello"
+      }
+    ]
+  },
+  {
+    "name": "SET/GET",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k1",
+          "v1"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "GET",
+          "k1"
+        ],
+        "expect": "v1"
+      }
+    ]
+  },
+  {
+    "name": "GET missing → nil",
+    "steps": [
+      {
+        "cmd": [
+          "GET",
+          "nope_x"
+        ],
+        "expect": null
+      }
+    ]
+  },
+  {
+    "name": "EXISTS",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k2",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "EXISTS",
+          "k2"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "EXISTS",
+          "nope_y"
+        ],
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "name": "DEL",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k3",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "DEL",
+          "k3"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "EXISTS",
+          "k3"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "DEL",
+          "k3"
+        ],
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "name": "INCR/DECR",
+    "steps": [
+      {
+        "cmd": [
+          "INCR",
+          "c1"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "INCR",
+          "c1"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "DECR",
+          "c1"
+        ],
+        "expect": 1
+      }
+    ]
+  },
+  {
+    "name": "INCRBY",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "c2",
+          "10"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "INCRBY",
+          "c2",
+          "5"
+        ],
+        "expect": 15
+      }
+    ]
+  },
+  {
+    "name": "INCR on non-int → error",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "c3",
+          "abc"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "INCR",
+          "c3"
+        ],
+        "expect": {
+          "error": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "APPEND/STRLEN",
+    "steps": [
+      {
+        "cmd": [
+          "APPEND",
+          "s1",
+          "ab"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "APPEND",
+          "s1",
+          "cd"
+        ],
+        "expect": 4
+      },
+      {
+        "cmd": [
+          "GET",
+          "s1"
+        ],
+        "expect": "abcd"
+      },
+      {
+        "cmd": [
+          "STRLEN",
+          "s1"
+        ],
+        "expect": 4
+      }
+    ]
+  },
+  {
+    "name": "SET EX + TTL",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k4",
+          "v",
+          "EX",
+          "100"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "TTL",
+          "k4"
+        ],
+        "expect": {
+          "gte": 90
+        }
+      }
+    ]
+  },
+  {
+    "name": "TTL no expire → -1",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k5",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "TTL",
+          "k5"
+        ],
+        "expect": -1
+      }
+    ]
+  },
+  {
+    "name": "TTL missing → -2",
+    "steps": [
+      {
+        "cmd": [
+          "TTL",
+          "nope_z"
+        ],
+        "expect": -2
+      }
+    ]
+  },
+  {
+    "name": "EXPIRE",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k6",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "EXPIRE",
+          "k6",
+          "50"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "TTL",
+          "k6"
+        ],
+        "expect": {
+          "gte": 40
+        }
+      }
+    ]
+  },
+  {
+    "name": "TYPE",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k7",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "TYPE",
+          "k7"
+        ],
+        "expect": "string"
+      }
+    ]
+  },
+  {
+    "name": "GETSET",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "k8",
+          "old"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "GETSET",
+          "k8",
+          "new"
+        ],
+        "expect": "old"
+      },
+      {
+        "cmd": [
+          "GET",
+          "k8"
+        ],
+        "expect": "new"
+      }
+    ]
+  },
+  {
+    "name": "SETNX",
+    "steps": [
+      {
+        "cmd": [
+          "SETNX",
+          "k9",
+          "a"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "SETNX",
+          "k9",
+          "b"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "GET",
+          "k9"
+        ],
+        "expect": "a"
+      }
+    ]
+  },
+  {
+    "name": "MSET/MGET",
+    "steps": [
+      {
+        "cmd": [
+          "MSET",
+          "m1",
+          "1",
+          "m2",
+          "2"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "MGET",
+          "m1",
+          "m2",
+          "nope_q"
+        ],
+        "expect": [
+          "1",
+          "2",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "name": "unknown command → error",
+    "steps": [
+      {
+        "cmd": [
+          "NOSUCHCMD"
+        ],
+        "expect": {
+          "error": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "SET wrong arity → error",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "onlykey"
+        ],
+        "expect": {
+          "error": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "RPUSH/LRANGE/LLEN",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "l1",
+          "a",
+          "b",
+          "c"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "LRANGE",
+          "l1",
+          "0",
+          "-1"
+        ],
+        "expect": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "cmd": [
+          "LLEN",
+          "l1"
+        ],
+        "expect": 3
+      }
+    ]
+  },
+  {
+    "name": "LPUSH order",
+    "steps": [
+      {
+        "cmd": [
+          "LPUSH",
+          "l2",
+          "a",
+          "b"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "LRANGE",
+          "l2",
+          "0",
+          "-1"
+        ],
+        "expect": [
+          "b",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LPOP/RPOP",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "l3",
+          "x",
+          "y",
+          "z"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "LPOP",
+          "l3"
+        ],
+        "expect": "x"
+      },
+      {
+        "cmd": [
+          "RPOP",
+          "l3"
+        ],
+        "expect": "z"
+      },
+      {
+        "cmd": [
+          "LLEN",
+          "l3"
+        ],
+        "expect": 1
+      }
+    ]
+  },
+  {
+    "name": "HSET/HGET/update",
+    "steps": [
+      {
+        "cmd": [
+          "HSET",
+          "h1",
+          "f1",
+          "v1"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "HGET",
+          "h1",
+          "f1"
+        ],
+        "expect": "v1"
+      },
+      {
+        "cmd": [
+          "HSET",
+          "h1",
+          "f1",
+          "v2"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "HGET",
+          "h1",
+          "f1"
+        ],
+        "expect": "v2"
+      }
+    ]
+  },
+  {
+    "name": "HEXISTS/HLEN/HDEL",
+    "steps": [
+      {
+        "cmd": [
+          "HSET",
+          "h2",
+          "a",
+          "1"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "HEXISTS",
+          "h2",
+          "a"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "HEXISTS",
+          "h2",
+          "nope"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "HLEN",
+          "h2"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "HDEL",
+          "h2",
+          "a"
+        ],
+        "expect": 1
+      }
+    ]
+  },
+  {
+    "name": "HGET missing nil",
+    "steps": [
+      {
+        "cmd": [
+          "HGET",
+          "h_nope",
+          "f"
+        ],
+        "expect": null
+      }
+    ]
+  },
+  {
+    "name": "SADD/SCARD/dedup",
+    "steps": [
+      {
+        "cmd": [
+          "SADD",
+          "s1",
+          "a",
+          "b",
+          "c"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "SADD",
+          "s1",
+          "a"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "SCARD",
+          "s1"
+        ],
+        "expect": 3
+      }
+    ]
+  },
+  {
+    "name": "SISMEMBER/SREM",
+    "steps": [
+      {
+        "cmd": [
+          "SADD",
+          "s2",
+          "x",
+          "y"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "SISMEMBER",
+          "s2",
+          "x"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "SISMEMBER",
+          "s2",
+          "z"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "SREM",
+          "s2",
+          "x"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "SCARD",
+          "s2"
+        ],
+        "expect": 1
+      }
+    ]
+  },
+  {
+    "name": "DEL multi",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "d1",
+          "1"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "SET",
+          "d2",
+          "2"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "DEL",
+          "d1",
+          "d2",
+          "d3"
+        ],
+        "expect": 2
+      }
+    ]
+  },
+  {
+    "name": "RENAME",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "r1",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "RENAME",
+          "r1",
+          "r2"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "GET",
+          "r2"
+        ],
+        "expect": "v"
+      },
+      {
+        "cmd": [
+          "EXISTS",
+          "r1"
+        ],
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "name": "PERSIST",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "p1",
+          "v",
+          "EX",
+          "100"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "PERSIST",
+          "p1"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "TTL",
+          "p1"
+        ],
+        "expect": -1
+      }
+    ]
+  },
+  {
+    "name": "TYPE list/hash/set",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "t1",
+          "a"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "TYPE",
+          "t1"
+        ],
+        "expect": "list"
+      },
+      {
+        "cmd": [
+          "HSET",
+          "t2",
+          "f",
+          "v"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "TYPE",
+          "t2"
+        ],
+        "expect": "hash"
+      },
+      {
+        "cmd": [
+          "SADD",
+          "t3",
+          "m"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "TYPE",
+          "t3"
+        ],
+        "expect": "set"
+      }
+    ]
+  },
+  {
+    "name": "wrong type op error",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "wt",
+          "x"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "LPUSH",
+          "wt",
+          "a"
+        ],
+        "expect": {
+          "error": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "GETRANGE",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "g1",
+          "Hello World"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "GETRANGE",
+          "g1",
+          "0",
+          "4"
+        ],
+        "expect": "Hello"
+      },
+      {
+        "cmd": [
+          "GETRANGE",
+          "g1",
+          "-5",
+          "-1"
+        ],
+        "expect": "World"
+      }
+    ]
+  },
+  {
+    "name": "SETEX",
+    "steps": [
+      {
+        "cmd": [
+          "SETEX",
+          "se1",
+          "100",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "GET",
+          "se1"
+        ],
+        "expect": "v"
+      },
+      {
+        "cmd": [
+          "TTL",
+          "se1"
+        ],
+        "expect": {
+          "gte": 90
+        }
+      }
+    ]
+  },
+  {
+    "name": "GETDEL",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "gd1",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "GETDEL",
+          "gd1"
+        ],
+        "expect": "v"
+      },
+      {
+        "cmd": [
+          "EXISTS",
+          "gd1"
+        ],
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "name": "DBSIZE",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "z_a",
+          "1"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "SET",
+          "z_b",
+          "2"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "DBSIZE"
+        ],
+        "expect": 2
+      }
+    ]
+  },
+  {
+    "name": "COPY",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "cp1",
+          "v"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "COPY",
+          "cp1",
+          "cp2"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "GET",
+          "cp2"
+        ],
+        "expect": "v"
+      }
+    ]
+  },
+  {
+    "name": "LINDEX",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "li1",
+          "a",
+          "b",
+          "c"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "LINDEX",
+          "li1",
+          "0"
+        ],
+        "expect": "a"
+      },
+      {
+        "cmd": [
+          "LINDEX",
+          "li1",
+          "-1"
+        ],
+        "expect": "c"
+      }
+    ]
+  },
+  {
+    "name": "LSET",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "ls1",
+          "a",
+          "b"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "LSET",
+          "ls1",
+          "0",
+          "x"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "LRANGE",
+          "ls1",
+          "0",
+          "-1"
+        ],
+        "expect": [
+          "x",
+          "b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LREM",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "lr1",
+          "a",
+          "b",
+          "a",
+          "c",
+          "a"
+        ],
+        "expect": 5
+      },
+      {
+        "cmd": [
+          "LREM",
+          "lr1",
+          "2",
+          "a"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "LRANGE",
+          "lr1",
+          "0",
+          "-1"
+        ],
+        "expect": [
+          "b",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "RPOPLPUSH",
+    "steps": [
+      {
+        "cmd": [
+          "RPUSH",
+          "rs1",
+          "a",
+          "b",
+          "c"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "RPOPLPUSH",
+          "rs1",
+          "rd1"
+        ],
+        "expect": "c"
+      },
+      {
+        "cmd": [
+          "LRANGE",
+          "rd1",
+          "0",
+          "-1"
+        ],
+        "expect": [
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "HINCRBY",
+    "steps": [
+      {
+        "cmd": [
+          "HSET",
+          "hi1",
+          "f",
+          "10"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "HINCRBY",
+          "hi1",
+          "f",
+          "5"
+        ],
+        "expect": 15
+      }
+    ]
+  },
+  {
+    "name": "HMGET",
+    "steps": [
+      {
+        "cmd": [
+          "HSET",
+          "hm1",
+          "a",
+          "1"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "HMGET",
+          "hm1",
+          "a",
+          "nope"
+        ],
+        "expect": [
+          "1",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SETBIT/GETBIT",
+    "steps": [
+      {
+        "cmd": [
+          "SETBIT",
+          "bk1",
+          "7",
+          "1"
+        ],
+        "expect": 0
+      },
+      {
+        "cmd": [
+          "GETBIT",
+          "bk1",
+          "7"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "GETBIT",
+          "bk1",
+          "0"
+        ],
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "name": "BITCOUNT",
+    "steps": [
+      {
+        "cmd": [
+          "SET",
+          "bc1",
+          "foobar"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "BITCOUNT",
+          "bc1"
+        ],
+        "expect": 26
+      }
+    ]
+  },
+  {
+    "name": "ZADD/ZSCORE/ZCARD",
+    "steps": [
+      {
+        "cmd": [
+          "ZADD",
+          "z1",
+          "1",
+          "a",
+          "2",
+          "b"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "ZSCORE",
+          "z1",
+          "a"
+        ],
+        "expect": "1"
+      },
+      {
+        "cmd": [
+          "ZCARD",
+          "z1"
+        ],
+        "expect": 2
+      }
+    ]
+  },
+  {
+    "name": "ZRANGE ordered",
+    "steps": [
+      {
+        "cmd": [
+          "ZADD",
+          "z2",
+          "1",
+          "a",
+          "3",
+          "c",
+          "2",
+          "b"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "ZRANGE",
+          "z2",
+          "0",
+          "-1"
+        ],
+        "expect": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ZRANGE WITHSCORES",
+    "steps": [
+      {
+        "cmd": [
+          "ZADD",
+          "z3",
+          "1",
+          "a",
+          "2",
+          "b"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "ZRANGE",
+          "z3",
+          "0",
+          "-1",
+          "WITHSCORES"
+        ],
+        "expect": [
+          "a",
+          "1",
+          "b",
+          "2"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ZRANK",
+    "steps": [
+      {
+        "cmd": [
+          "ZADD",
+          "z4",
+          "1",
+          "a",
+          "2",
+          "b",
+          "3",
+          "c"
+        ],
+        "expect": 3
+      },
+      {
+        "cmd": [
+          "ZRANK",
+          "z4",
+          "b"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "ZRANK",
+          "z4",
+          "nope"
+        ],
+        "expect": null
+      }
+    ]
+  },
+  {
+    "name": "ZINCRBY",
+    "steps": [
+      {
+        "cmd": [
+          "ZADD",
+          "z5",
+          "1",
+          "a"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "ZINCRBY",
+          "z5",
+          "5",
+          "a"
+        ],
+        "expect": "6"
+      }
+    ]
+  },
+  {
+    "name": "ZREM",
+    "steps": [
+      {
+        "cmd": [
+          "ZADD",
+          "z6",
+          "1",
+          "a",
+          "2",
+          "b"
+        ],
+        "expect": 2
+      },
+      {
+        "cmd": [
+          "ZREM",
+          "z6",
+          "a"
+        ],
+        "expect": 1
+      },
+      {
+        "cmd": [
+          "ZCARD",
+          "z6"
+        ],
+        "expect": 1
+      }
+    ]
+  },
+  {
+    "name": "MULTI/EXEC",
+    "steps": [
+      {
+        "cmd": [
+          "MULTI"
+        ],
+        "expect": "OK"
+      },
+      {
+        "cmd": [
+          "SET",
+          "tx1",
+          "1"
+        ],
+        "expect": "QUEUED"
+      },
+      {
+        "cmd": [
+          "INCR",
+          "tx1"
+        ],
+        "expect": "QUEUED"
+      },
+      {
+        "cmd": [
+          "EXEC"
+        ],
+        "expect": [
+          "OK",
+          2
+        ]
+      }
+    ]
+  }
+]
